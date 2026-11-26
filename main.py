@@ -20,7 +20,18 @@ def main():
         return 1
     os.makedirs(os.path.dirname(DST), exist_ok=True)
     shutil.copyfile(SRC, DST)
-    print("wrote", DST, os.path.getsize(DST), "bytes")
+    # Verify the copy: same size as the source and a real PNG file.
+    src_size = os.path.getsize(SRC)
+    dst_size = os.path.getsize(DST)
+    if src_size != dst_size:
+        print("copy size mismatch: %d != %d" % (dst_size, src_size),
+              file=sys.stderr)
+        return 1
+    with open(DST, "rb") as fh:
+        if fh.read(8) != b"\x89PNG\r\n\x1a\n":
+            print("output is not a PNG file", file=sys.stderr)
+            return 1
+    print("wrote", DST, dst_size, "bytes")
     return 0
 
 
